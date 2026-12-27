@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minecraft Live Material Checklist</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            deepslate: {
+              950: '#101216',
+              900: '#181a20',
+              850: '#1e2128',
+              800: '#252932',
+              700: '#323744',
+              600: '#454c5e',
+            },
+            emeraldmc: {
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              mc: '#52a535',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Crisp pixel rendering for our SVG icons */
+    .pixel-icon {
+      shape-rendering: crispEdges;
+    }
+
+    /* Subtle Minecraft-inspired block bevel */
+    .mc-panel {
+      border: 1px solid #323744;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Custom checkbox styling */
+    .mc-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid #4b5563;
+      background-color: #101216;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .mc-checkbox:hover {
+      border-color: #52a535;
+    }
+
+    .mc-checkbox:checked {
+      background-color: #52a535;
+      border-color: #6cc349;
+      box-shadow: 0 0 8px rgba(82, 165, 53, 0.4);
+    }
+
+    .mc-checkbox::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      transform: scale(0);
+      transition: 120ms transform ease-in-out;
+      box-shadow: inset 1em 1em #ffffff;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+
+    .mc-checkbox:checked::before {
+      transform: scale(1);
+    }
+
+    /* Smooth scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #101216;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #323744;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #454c5e;
+    }
+  </style>
+</head>
+<body class="bg-deepslate-950 text-gray-100 min-h-screen font-sans antialiased selection:bg-emeraldmc-mc/30 selection:text-emerald-200">
+
+  <!-- Main Container -->
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- Header & Live Sync Status -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div class="flex items-center gap-3">
+        <!-- App Logo Icon (Grass Block SVG) -->
+        <div class="w-11 h-11 rounded-xl bg-deepslate-850 border border-deepslate-700 flex items-center justify-center shadow-lg shrink-0">
+          <svg class="w-7 h-7 pixel-icon" viewBox="0 0 16 16" fill="none">
+            <rect x="0" y="0" width="16" height="5" fill="#5b9b3a"/>
+            <rect x="2" y="5" width="3" height="2" fill="#5b9b3a"/>
+            <rect x="8" y="5" width="2" height="3" fill="#5b9b3a"/>
+            <rect x="13" y="5" width="2" height="2" fill="#5b9b3a"/>
+            <rect x="0" y="5" width="16" height="11" fill="#866043"/>
+            <rect x="2" y="5" width="3" height="2" fill="#5b9b3a"/>
+            <rect x="8" y="5" width="2" height="3" fill="#5b9b3a"/>
+            <rect x="13" y="5" width="2" height="2" fill="#5b9b3a"/>
+            <rect x="3" y="10" width="2" height="2" fill="#6b4c35"/>
+            <rect x="10" y="12" width="3" height="2" fill="#6b4c35"/>
+            <rect x="6" y="7" width="2" height="2" fill="#9c7150"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+            Material Checklist
+          </h1>
+          <p class="text-xs sm:text-sm text-gray-400">
+            Gather &amp; track build materials together in real time.
+          </p>
+        </div>
+      </div>
+
+      <!-- Status & Reset Actions -->
+      <div class="flex items-center gap-2.5 self-start sm:self-center">
+        <!-- Live Sync Badge -->
+        <div id="sync-status" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-deepslate-900 border border-deepslate-700 text-xs font-medium text-amber-300">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="sync-text">Connecting...</span>
+        </div>
+
+        <!-- Reset All Button -->
+        <button id="btn-reset-open" type="button" class="px-3 py-1.5 rounded-lg bg-deepslate-850 hover:bg-red-950/60 border border-deepslate-700 hover:border-red-700/70 text-xs font-medium text-gray-300 hover:text-red-300 transition-colors cursor-pointer">
+          Reset All
+        </button>
+      </div>
+    </header>
+
+    <!-- Top Summary Bar (Progress + Search + Filters) -->
+    <section class="mc-panel bg-deepslate-900 rounded-2xl p-4 sm:p-5 mb-6">
+      <!-- Progress Header -->
+      <div class="flex flex-wrap items-end justify-between gap-2 mb-2.5">
+        <div>
+          <span class="text-xs uppercase tracking-wider font-semibold text-gray-400">Overall Progress</span>
+          <div class="flex items-baseline gap-2 mt-0.5">
+            <span id="progress-count" class="text-2xl font-bold font-mono text-white">0 / 57</span>
+            <span class="text-xs text-gray-400">items checked</span>
+          </div>
+        </div>
+        <span id="progress-percent" class="text-lg font-bold font-mono text-emeraldmc-400">0%</span>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-3 bg-deepslate-950 rounded-full overflow-hidden border border-deepslate-700 mb-5">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-emeraldmc-mc to-emeraldmc-400 transition-all duration-300 ease-out rounded-full" style="width: 0%"></div>
+      </div>
+
+      <!-- Controls Row: Search & Status Filter -->
+      <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search blocks or furniture..."
+            class="w-full pl-10 pr-4 py-2 rounded-xl bg-deepslate-950 border border-deepslate-700 focus:border-emeraldmc-mc focus:outline-none focus:ring-1 focus:ring-emeraldmc-mc text-sm text-gray-100 placeholder-gray-500 transition-colors"
+          />
+        </div>
+
+        <!-- Status Filter Buttons -->
+        <div class="flex items-center bg-deepslate-950 p-1 rounded-xl border border-deepslate-700 self-start md:self-auto">
+          <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-deepslate-800 text-white cursor-pointer">
+            All
+          </button>
+          <button type="button" data-filter="remaining" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors text-gray-400 hover:text-gray-200 cursor-pointer">
+            Remaining
+          </button>
+          <button type="button" data-filter="completed" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors text-gray-400 hover:text-gray-200 cursor-pointer">
+            Completed
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Tabs -->
+    <div class="flex flex-wrap items-center gap-2 mb-5">
+      <button type="button" data-cat="all" class="cat-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all border cursor-pointer bg-emeraldmc-mc/15 border-emeraldmc-mc/50 text-emerald-300">
+        Show All <span id="tab-count-all" class="ml-1 text-xs opacity-80 font-mono">(57)</span>
+      </button>
+      <button type="button" data-cat="usual" class="cat-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all border cursor-pointer bg-deepslate-900 border-deepslate-700 text-gray-400 hover:text-gray-200 hover:border-deepslate-600">
+        Usual Minecraft Blocks <span id="tab-count-usual" class="ml-1 text-xs opacity-80 font-mono">(33)</span>
+      </button>
+      <button type="button" data-cat="modded" class="cat-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all border cursor-pointer bg-deepslate-900 border-deepslate-700 text-gray-400 hover:text-gray-200 hover:border-deepslate-600">
+        Modded Blocks &amp; Furniture <span id="tab-count-modded" class="ml-1 text-xs opacity-80 font-mono">(24)</span>
+      </button>
+    </div>
+
+    <!-- Checklist Container -->
+    <main id="checklist-container" class="space-y-6">
+      <!-- Categories and items rendered dynamically via JS -->
+    </main>
+
+    <!-- Empty Search State -->
+    <div id="empty-state" class="hidden text-center py-12 mc-panel bg-deepslate-900 rounded-2xl">
+      <p class="text-gray-400 text-sm">No matching items found. Try adjusting your search or filter.</p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-10 text-center text-xs text-gray-500">
+      Sample project is killing me ohmydays. Im going insane.
+    </footer>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal (No browser confirm/alert) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="mc-panel bg-deepslate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-deepslate-700">
+      <h2 class="text-lg font-bold text-white mb-2">Reset entire checklist?</h2>
+      <p class="text-sm text-gray-400 mb-6">
+        This will uncheck all items for everyone currently viewing or sharing this link. This action cannot be undone.
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="btn-reset-cancel" type="button" class="px-4 py-2 rounded-xl bg-deepslate-800 hover:bg-deepslate-700 text-sm font-medium text-gray-200 transition-colors cursor-pointer">
+          Cancel
+        </button>
+        <button id="btn-reset-confirm" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-semibold text-white transition-colors cursor-pointer">
+          Yes, Reset All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-deepslate-800 border border-deepslate-600 text-xs font-medium text-white shadow-xl">
+    Action completed
+  </div>
+
+  <!-- Application Logic & Firebase Firestore Sync -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. MASTER ITEM LIST (EXACT QUANTITIES & STACK SIZES)
+    // =========================================================================
+    const MATERIALS = [
+      // Category 1: Usual Minecraft Blocks
+      { id: "grass_block", name: "Grass Block", qty: 337, stackSize: 64, category: "usual", icon: "grass" },
+      { id: "smooth_stone_slab", name: "Smooth Stone Slab", qty: 217, stackSize: 64, category: "usual", icon: "slab_stone" },
+      { id: "andesite", name: "Andesite", qty: 136, stackSize: 64, category: "usual", icon: "andesite" },
+      { id: "stone", name: "Stone", qty: 135, stackSize: 64, category: "usual", icon: "stone" },
+      { id: "stripped_spruce_log", name: "Stripped Spruce Log", qty: 129, stackSize: 64, category: "usual", icon: "log_spruce" },
+      { id: "light_gray_wool", name: "Light Gray Wool", qty: 127, stackSize: 64, category: "usual", icon: "wool_gray" },
+      { id: "white_stained_glass_pane", name: "White Stained Glass Pane", qty: 119, stackSize: 64, category: "usual", icon: "glass_white" },
+      { id: "dirt", name: "Dirt", qty: 99, stackSize: 64, category: "usual", icon: "dirt" },
+      { id: "spruce_fence_gate", name: "Spruce Fence Gate", qty: 81, stackSize: 64, category: "usual", icon: "fence_spruce" },
+      { id: "white_banner", name: "White Banner", qty: 56, stackSize: 16, category: "usual", icon: "banner_white" },
+      { id: "spruce_slab", name: "Spruce Slab", qty: 48, stackSize: 64, category: "usual", icon: "slab_spruce" },
+      { id: "azalea_leaves", name: "Azalea Leaves", qty: 42, stackSize: 64, category: "usual", icon: "leaves" },
+      { id: "jungle_sign", name: "Jungle Sign", qty: 38, stackSize: 16, category: "usual", icon: "sign_jungle" },
+      { id: "ochre_froglight", name: "Ochre Froglight", qty: 24, stackSize: 64, category: "usual", icon: "froglight" },
+      { id: "spruce_trapdoor", name: "Spruce Trapdoor", qty: 20, stackSize: 64, category: "usual", icon: "trapdoor_spruce" },
+      { id: "spruce_stairs", name: "Spruce Stairs", qty: 14, stackSize: 64, category: "usual", icon: "stairs_spruce" },
+      { id: "birch_trapdoor", name: "Birch Trapdoor", qty: 8, stackSize: 64, category: "usual", icon: "trapdoor_birch" },
+      { id: "cauldron", name: "Cauldron", qty: 7, stackSize: 64, category: "usual", icon: "cauldron" },
+      { id: "moss_block", name: "Moss Block", qty: 7, stackSize: 64, category: "usual", icon: "moss" },
+      { id: "short_grass", name: "Short Grass", qty: 7, stackSize: 64, category: "usual", icon: "short_grass" },
+      { id: "chiseled_bookshelf", name: "Chiseled Bookshelf", qty: 6, stackSize: 64, category: "usual", icon: "bookshelf_chiseled" },
+      { id: "quartz_slab", name: "Quartz Slab", qty: 5, stackSize: 64, category: "usual", icon: "slab_quartz" },
+      { id: "water_bucket", name: "Water Bucket", qty: 5, stackSize: 1, category: "usual", icon: "bucket_water" },
+      { id: "bookshelf", name: "Bookshelf", qty: 3, stackSize: 64, category: "usual", icon: "bookshelf" },
+      { id: "candle", name: "Candle", qty: 3, stackSize: 64, category: "usual", icon: "candle" },
+      { id: "lectern", name: "Lectern", qty: 2, stackSize: 64, category: "usual", icon: "lectern" },
+      { id: "oak_sign", name: "Oak Sign", qty: 2, stackSize: 16, category: "usual", icon: "sign_oak" },
+      { id: "lantern", name: "Lantern", qty: 1, stackSize: 64, category: "usual", icon: "lantern" },
+      { id: "pale_oak_trapdoor", name: "Pale Oak Trapdoor", qty: 1, stackSize: 64, category: "usual", icon: "trapdoor_pale" },
+      { id: "quartz_stairs", name: "Quartz Stairs", qty: 1, stackSize: 64, category: "usual", icon: "stairs_quartz" },
+      { id: "spruce_door", name: "Spruce Door", qty: 1, stackSize: 64, category: "usual", icon: "door_spruce" },
+      { id: "spruce_fence", name: "Spruce Fence", qty: 1, stackSize: 64, category: "usual", icon: "fence_spruce" },
+      { id: "waxed_lightning_rod", name: "Waxed Lightning Rod", qty: 1, stackSize: 64, category: "usual", icon: "lightning_rod" },
+
+      // Category 2: Modded Blocks & Furniture
+      { id: "stripped_poplar_wood", name: "Stripped Poplar Wood", qty: 1052, stackSize: 64, category: "modded", icon: "wood_poplar" },
+      { id: "birch_wood_chair", name: "Birch Wood Chair", qty: 18, stackSize: 64, category: "modded", icon: "chair" },
+      { id: "birch_wood_end_table", name: "Birch Wood End Table", qty: 16, stackSize: 64, category: "modded", icon: "table" },
+      { id: "birch_wood_table", name: "Birch Wood Table", qty: 7, stackSize: 64, category: "modded", icon: "table" },
+      { id: "birch_white_grid_sliding_door", name: "Birch White Grid Sliding Door", qty: 6, stackSize: 64, category: "modded", icon: "door_grid" },
+      { id: "birch_wood_coffee_table", name: "Birch Wood Coffee Table", qty: 6, stackSize: 64, category: "modded", icon: "table_coffee" },
+      { id: "cyan_kitchen_counter", name: "Cyan Kitchen Counter", qty: 6, stackSize: 64, category: "modded", icon: "counter_cyan" },
+      { id: "birch_wood_wall_cabinet", name: "Birch Wood Wall Cabinet", qty: 5, stackSize: 64, category: "modded", icon: "cabinet_birch" },
+      { id: "basket", name: "Basket", qty: 4, stackSize: 64, category: "modded", icon: "basket" },
+      { id: "birch_plank_coffee_chair_black", name: "Birch Plank Coffee Chair Black", qty: 4, stackSize: 64, category: "modded", icon: "chair_black" },
+      { id: "birch_cabinet_polished_andesite", name: "Birch Cabinet with Polished Andesite Countertop", qty: 3, stackSize: 64, category: "modded", icon: "cabinet_andesite" },
+      { id: "grey_couch_corner", name: "Grey Couch Corner", qty: 2, stackSize: 64, category: "modded", icon: "couch_grey" },
+      { id: "set_1_coffee_table_1_tall", name: "Set 1 Coffee Table 1 Tall", qty: 2, stackSize: 64, category: "modded", icon: "table_coffee" },
+      { id: "stove", name: "Stove", qty: 2, stackSize: 64, category: "modded", icon: "stove" },
+      { id: "white_fridge", name: "White Fridge", qty: 2, stackSize: 64, category: "modded", icon: "fridge" },
+      { id: "birch_wood_kitchen_sink", name: "Birch Wood Kitchen Sink", qty: 1, stackSize: 64, category: "modded", icon: "sink" },
+      { id: "grey_couch_left", name: "Grey Couch Left", qty: 1, stackSize: 64, category: "modded", icon: "couch_grey" },
+      { id: "grey_couch_right", name: "Grey Couch Right", qty: 1, stackSize: 64, category: "modded", icon: "couch_grey" },
+      { id: "light_couch_left", name: "Light Couch Left", qty: 1, stackSize: 64, category: "modded", icon: "couch_light" },
+      { id: "light_couch_middle", name: "Light Couch Middle", qty: 1, stackSize: 64, category: "modded", icon: "couch_light" },
+      { id: "light_couch_right", name: "Light Couch Right", qty: 1, stackSize: 64, category: "modded", icon: "couch_light" },
+      { id: "mug", name: "Mug", qty: 1, stackSize: 64, category: "modded", icon: "mug" },
+      { id: "set_1_coffee_table_2_middle", name: "Set 1 Coffee Table 2 Middle", qty: 1, stackSize: 64, category: "modded", icon: "table_coffee" },
+      { id: "set_3_coffee_table_decorated", name: "Set 3 Coffee Table Decorated", qty: 1, stackSize: 64, category: "modded", icon: "table_coffee" },
+    ];
+
+    // =========================================================================
+    // 2. PIXEL-ART SVG ICON GENERATOR
+    // =========================================================================
+    function getIconSvg(type) {
+      const icons = {
+        grass: `<rect width="16" height="5" fill="#5ea836"/><rect y="5" width="16" height="11" fill="#866043"/><rect x="2" y="5" width="3" height="2" fill="#5ea836"/><rect x="9" y="5" width="3" height="2" fill="#5ea836"/><rect x="4" y="10" width="2" height="2" fill="#6b4c35"/><rect x="11" y="12" width="2" height="2" fill="#6b4c35"/>`,
+        dirt: `<rect width="16" height="16" fill="#866043"/><rect x="2" y="2" width="3" height="3" fill="#6b4c35"/><rect x="10" y="4" width="3" height="2" fill="#9c7150"/><rect x="5" y="10" width="3" height="3" fill="#6b4c35"/><rect x="11" y="11" width="2" height="2" fill="#593d28"/>`,
+        stone: `<rect width="16" height="16" fill="#7d7d7d"/><rect x="1" y="2" width="5" height="2" fill="#8f8f8f"/><rect x="9" y="5" width="5" height="2" fill="#6b6b6b"/><rect x="2" y="9" width="6" height="2" fill="#6b6b6b"/><rect x="8" y="12" width="5" height="2" fill="#8f8f8f"/>`,
+        andesite: `<rect width="16" height="16" fill="#8a8c8a"/><rect x="2" y="2" width="3" height="2" fill="#a2a5a2"/><rect x="8" y="3" width="4" height="2" fill="#6e706e"/><rect x="3" y="8" width="4" height="3" fill="#6e706e"/><rect x="10" y="9" width="3" height="3" fill="#a2a5a2"/>`,
+        slab_stone: `<rect y="8" width="16" height="8" fill="#a3a3a3"/><rect y="8" width="16" height="2" fill="#c2c2c2"/><rect y="14" width="16" height="2" fill="#737373"/>`,
+        slab_spruce: `<rect y="8" width="16" height="8" fill="#705130"/><rect y="8" width="16" height="2" fill="#85613a"/><rect y="12" width="16" height="1" fill="#593f24"/>`,
+        slab_quartz: `<rect y="8" width="16" height="8" fill="#ece9e2"/><rect y="8" width="16" height="2" fill="#ffffff"/><rect y="14" width="16" height="2" fill="#cfcac0"/>`,
+        log_spruce: `<rect width="16" height="16" fill="#735334"/><rect x="2" width="2" height="16" fill="#5c4128"/><rect x="7" width="2" height="16" fill="#85613d"/><rect x="12" width="2" height="16" fill="#5c4128"/>`,
+        wood_poplar: `<rect width="16" height="16" fill="#d9be8b"/><rect x="2" width="2" height="16" fill="#c9ab73"/><rect x="7" width="2" height="16" fill="#e6cfa3"/><rect x="12" width="2" height="16" fill="#c9ab73"/>`,
+        wool_gray: `<rect width="16" height="16" fill="#9a9d9d"/><rect x="1" y="1" width="14" height="14" fill="#8e9191"/><rect x="3" y="3" width="4" height="4" fill="#a5a8a8"/><rect x="9" y="9" width="4" height="4" fill="#a5a8a8"/>`,
+        glass_white: `<rect width="16" height="16" fill="#e2e8f0" fill-opacity="0.35"/><rect x="0" y="0" width="16" height="1" fill="#f8fafc"/><rect x="0" y="15" width="16" height="1" fill="#f8fafc"/><rect x="0" y="0" width="1" height="16" fill="#f8fafc"/><rect x="15" y="0" width="1" height="16" fill="#f8fafc"/><rect x="3" y="3" width="3" height="1" fill="#ffffff"/><rect x="3" y="4" width="1" height="3" fill="#ffffff"/>`,
+        fence_spruce: `<rect x="2" y="4" width="3" height="10" fill="#705130"/><rect x="11" y="4" width="3" height="10" fill="#705130"/><rect x="1" y="6" width="14" height="2" fill="#85613a"/><rect x="1" y="10" width="14" height="2" fill="#593f24"/>`,
+        banner_white: `<rect x="4" y="1" width="8" height="2" fill="#6b4c35"/><rect x="4" y="3" width="8" height="12" fill="#f1f5f9"/><rect x="5" y="4" width="6" height="10" fill="#ffffff"/>`,
+        leaves: `<rect width="16" height="16" fill="#4f7a38"/><rect x="2" y="2" width="3" height="3" fill="#689c4c"/><rect x="10" y="1" width="3" height="3" fill="#3a5c28"/><rect x="5" y="8" width="4" height="3" fill="#689c4c"/><rect x="11" y="10" width="3" height="3" fill="#3a5c28"/><rect x="2" y="12" width="2" height="2" fill="#d977a6"/>`,
+        moss: `<rect width="16" height="16" fill="#5e7c2e"/><rect x="2" y="3" width="4" height="2" fill="#789e3c"/><rect x="9" y="6" width="4" height="3" fill="#4a6323"/><rect x="3" y="10" width="5" height="3" fill="#789e3c"/>`,
+        short_grass: `<rect x="3" y="9" width="2" height="7" fill="#5ea836"/><rect x="6" y="6" width="2" height="10" fill="#74bd4b"/><rect x="10" y="8" width="2" height="8" fill="#5ea836"/><rect x="12" y="11" width="2" height="5" fill="#4c8c2a"/>`,
+        sign_jungle: `<rect x="7" y="10" width="2" height="6" fill="#7d5938"/><rect x="1" y="3" width="14" height="8" fill="#a87c53"/><rect x="2" y="4" width="12" height="6" fill="#b8895e"/>`,
+        sign_oak: `<rect x="7" y="10" width="2" height="6" fill="#6b5031"/><rect x="1" y="3" width="14" height="8" fill="#a88754"/><rect x="2" y="4" width="12" height="6" fill="#bd9a62"/>`,
+        froglight: `<rect width="16" height="16" fill="#f5e6a3"/><rect x="1" y="1" width="14" height="14" fill="#fff3c4"/><rect x="3" y="3" width="10" height="10" fill="#ffffff"/>`,
+        trapdoor_spruce: `<rect width="16" height="16" fill="#6b4c2d"/><rect x="2" y="2" width="12" height="12" fill="#543b22"/><rect x="4" y="4" width="3" height="3" fill="#181a20"/><rect x="9" y="4" width="3" height="3" fill="#181a20"/><rect x="4" y="9" width="3" height="3" fill="#181a20"/><rect x="9" y="9" width="3" height="3" fill="#181a20"/>`,
+        trapdoor_birch: `<rect width="16" height="16" fill="#d9c698"/><rect x="2" y="2" width="12" height="12" fill="#c4af7e"/><rect x="4" y="4" width="8" height="8" fill="#ebdcb2"/>`,
+        trapdoor_pale: `<rect width="16" height="16" fill="#e5e1dc"/><rect x="2" y="2" width="12" height="12" fill="#cdc7bf"/><rect x="4" y="4" width="8" height="8" fill="#f2efec"/>`,
+        stairs_spruce: `<rect y="8" width="16" height="8" fill="#705130"/><rect x="8" y="0" width="8" height="8" fill="#85613a"/><rect x="8" y="0" width="8" height="2" fill="#997246"/>`,
+        stairs_quartz: `<rect y="8" width="16" height="8" fill="#e6e2d8"/><rect x="8" y="0" width="8" height="8" fill="#f5f3ee"/><rect x="8" y="0" width="8" height="2" fill="#ffffff"/>`,
+        door_spruce: `<rect x="3" y="0" width="10" height="16" fill="#6b4c2d"/><rect x="5" y="2" width="6" height="5" fill="#4f371f"/><rect x="5" y="9" width="6" height="5" fill="#4f371f"/><rect x="10" y="7" width="2" height="2" fill="#d4af37"/>`,
+        door_grid: `<rect x="2" y="0" width="12" height="16" fill="#d9c698"/><rect x="4" y="2" width="3" height="5" fill="#f8fafc"/><rect x="9" y="2" width="3" height="5" fill="#f8fafc"/><rect x="4" y="9" width="3" height="5" fill="#f8fafc"/><rect x="9" y="9" width="3" height="5" fill="#f8fafc"/>`,
+        cauldron: `<rect x="2" y="3" width="12" height="11" fill="#3a3d42"/><rect x="4" y="3" width="8" height="3" fill="#202226"/><rect x="2" y="14" width="3" height="2" fill="#2e3036"/><rect x="11" y="14" width="3" height="2" fill="#2e3036"/>`,
+        bookshelf: `<rect width="16" height="16" fill="#a88754"/><rect x="1" y="2" width="14" height="5" fill="#3b2c1a"/><rect x="2" y="3" width="2" height="4" fill="#c0392b"/><rect x="5" y="3" width="3" height="4" fill="#2980b9"/><rect x="9" y="3" width="2" height="4" fill="#27ae60"/><rect x="1" y="9" width="14" height="5" fill="#3b2c1a"/><rect x="3" y="10" width="3" height="4" fill="#d35400"/><rect x="8" y="10" width="2" height="4" fill="#8e44ad"/>`,
+        bookshelf_chiseled: `<rect width="16" height="16" fill="#a88754"/><rect x="2" y="2" width="12" height="5" fill="#4f3d26"/><rect x="2" y="9" width="12" height="5" fill="#4f3d26"/><rect x="4" y="2" width="2" height="5" fill="#2c2215"/><rect x="10" y="9" width="2" height="5" fill="#2c2215"/>`,
+        bucket_water: `<rect x="4" y="3" width="8" height="2" fill="#9ca3af"/><rect x="3" y="5" width="10" height="8" fill="#6b7280"/><rect x="5" y="13" width="6" height="2" fill="#4b5563"/><rect x="4" y="5" width="8" height="3" fill="#38bdf8"/><rect x="5" y="6" width="6" height="2" fill="#0284c7"/>`,
+        candle: `<rect x="7" y="6" width="2" height="9" fill="#efe9d5"/><rect x="6" y="13" width="4" height="2" fill="#d9cfb0"/><rect x="7" y="2" width="2" height="3" fill="#f59e0b"/><rect x="7" y="3" width="2" height="1" fill="#fef08a"/>`,
+        lectern: `<rect x="5" y="14" width="6" height="2" fill="#705130"/><rect x="6" y="6" width="4" height="8" fill="#8c673e"/><rect x="2" y="3" width="12" height="4" fill="#a87c53"/><rect x="4" y="2" width="8" height="2" fill="#f8fafc"/>`,
+        lantern: `<rect x="7" y="1" width="2" height="2" fill="#4b5563"/><rect x="5" y="3" width="6" height="2" fill="#374151"/><rect x="4" y="5" width="8" height="7" fill="#fbbf24"/><rect x="6" y="6" width="4" height="5" fill="#fef08a"/><rect x="5" y="12" width="6" height="2" fill="#374151"/>`,
+        lightning_rod: `<rect x="6" y="1" width="4" height="4" fill="#d97742"/><rect x="7" y="5" width="2" height="11" fill="#c26430"/><rect x="6" y="2" width="2" height="1" fill="#f5a276"/>`,
+        chair: `<rect x="3" y="2" width="2" height="13" fill="#c9b481"/><rect x="11" y="2" width="2" height="13" fill="#c9b481"/><rect x="3" y="3" width="10" height="4" fill="#d9c698"/><rect x="3" y="9" width="10" height="2" fill="#b39e6d"/>`,
+        chair_black: `<rect x="3" y="2" width="2" height="13" fill="#c9b481"/><rect x="11" y="2" width="2" height="13" fill="#c9b481"/><rect x="3" y="3" width="10" height="4" fill="#d9c698"/><rect x="3" y="9" width="10" height="2" fill="#27272a"/>`,
+        table: `<rect x="1" y="4" width="14" height="3" fill="#d9c698"/><rect x="2" y="7" width="2" height="8" fill="#b39e6d"/><rect x="12" y="7" width="2" height="8" fill="#b39e6d"/>`,
+        table_coffee: `<rect x="1" y="8" width="14" height="3" fill="#d9c698"/><rect x="2" y="11" width="2" height="4" fill="#b39e6d"/><rect x="12" y="11" width="2" height="4" fill="#b39e6d"/>`,
+        counter_cyan: `<rect x="0" y="2" width="16" height="3" fill="#d1d5db"/><rect x="1" y="5" width="14" height="10" fill="#155e75"/><rect x="2" y="7" width="12" height="6" fill="#0e7490"/><rect x="7" y="8" width="2" height="1" fill="#e2e8f0"/>`,
+        cabinet_birch: `<rect x="1" y="2" width="14" height="12" fill="#d9c698"/><rect x="2" y="3" width="5" height="10" fill="#c4af7e"/><rect x="9" y="3" width="5" height="10" fill="#c4af7e"/><rect x="6" y="7" width="1" height="2" fill="#374151"/><rect x="9" y="7" width="1" height="2" fill="#374151"/>`,
+        cabinet_andesite: `<rect x="0" y="2" width="16" height="3" fill="#9ca3af"/><rect x="1" y="5" width="14" height="10" fill="#d9c698"/><rect x="3" y="7" width="10" height="6" fill="#c4af7e"/>`,
+        basket: `<rect x="2" y="6" width="12" height="8" fill="#9a6e43"/><rect x="4" y="3" width="8" height="3" fill="#7c5631"/><rect x="3" y="8" width="10" height="1" fill="#7c5631"/><rect x="3" y="11" width="10" height="1" fill="#7c5631"/>`,
+        couch_grey: `<rect x="1" y="5" width="14" height="6" fill="#4b5563"/><rect x="1" y="9" width="14" height="5" fill="#6b7280"/><rect x="1" y="7" width="3" height="7" fill="#374151"/><rect x="12" y="7" width="3" height="7" fill="#374151"/>`,
+        couch_light: `<rect x="1" y="5" width="14" height="6" fill="#cbd5e1"/><rect x="1" y="9" width="14" height="5" fill="#e2e8f0"/><rect x="1" y="7" width="3" height="7" fill="#94a3b8"/><rect x="12" y="7" width="3" height="7" fill="#94a3b8"/>`,
+        stove: `<rect x="1" y="2" width="14" height="13" fill="#374151"/><rect x="2" y="3" width="12" height="2" fill="#1f2937"/><rect x="3" y="4" width="3" height="1" fill="#ef4444"/><rect x="10" y="4" width="3" height="1" fill="#ef4444"/><rect x="3" y="7" width="10" height="6" fill="#111827"/>`,
+        fridge: `<rect x="3" y="1" width="10" height="14" fill="#f1f5f9"/><rect x="3" y="6" width="10" height="1" fill="#cbd5e1"/><rect x="4" y="3" width="1" height="2" fill="#64748b"/><rect x="4" y="8" width="1" height="3" fill="#64748b"/>`,
+        sink: `<rect x="0" y="6" width="16" height="9" fill="#d9c698"/><rect x="2" y="5" width="12" height="2" fill="#cbd5e1"/><rect x="4" y="6" width="8" height="2" fill="#38bdf8"/><rect x="7" y="2" width="2" height="3" fill="#94a3b8"/>`,
+        mug: `<rect x="4" y="6" width="7" height="7" fill="#f8fafc"/><rect x="11" y="7" width="2" height="4" fill="#cbd5e1"/><rect x="5" y="6" width="5" height="2" fill="#78350f"/>`,
+      };
+      const inner = icons[type] || icons.stone;
+      return `<svg class="w-7 h-7 pixel-icon shrink-0" viewBox="0 0 16 16" fill="none">${inner}</svg>`;
+    }
+
+    // =========================================================================
+    // 3. STACK BREAKDOWN FORMATTER
+    // =========================================================================
+    function formatStackBreakdown(qty, stackSize) {
+      if (stackSize === 1) {
+        return `<span class="text-white font-bold">${qty}</span> <span class="text-gray-400">— ${qty} unstackable</span>`;
+      }
+      const stacks = Math.floor(qty / stackSize);
+      const rem = qty % stackSize;
+      const suffix = stackSize === 16 ? ` <span class="text-amber-300/80">(16/stack)</span>` : '';
+
+      let breakdown = '';
+      if (stacks > 0 && rem > 0) {
+        breakdown = `${stacks} stack${stacks > 1 ? 's' : ''} + ${rem}`;
+      } else if (stacks > 0 && rem === 0) {
+        breakdown = `${stacks} stack${stacks > 1 ? 's' : ''}`;
+      } else {
+        breakdown = `${rem} item${rem !== 1 ? 's' : ''}`;
+      }
+
+      return `<span class="text-white font-bold">${qty}</span> <span class="text-gray-400">— ${breakdown}${suffix}</span>`;
+    }
+
+    // =========================================================================
+    // 4. APP STATE & UI REFERENCES
+    // =========================================================================
+    let checkedMap = {}; // { itemId: true/false }
+    let activeCategory = 'all'; // 'all' | 'usual' | 'modded'
+    let activeFilter = 'all';   // 'all' | 'remaining' | 'completed'
+    let searchQuery = '';
+    let collapsedSections = { usual: false, modded: false };
+
+    const containerEl = document.getElementById('checklist-container');
+    const emptyStateEl = document.getElementById('empty-state');
+    const progressCountEl = document.getElementById('progress-count');
+    const progressPercentEl = document.getElementById('progress-percent');
+    const progressBarEl = document.getElementById('progress-bar');
+    const syncStatusEl = document.getElementById('sync-status');
+    const syncDotEl = document.getElementById('sync-dot');
+    const syncTextEl = document.getElementById('sync-text');
+
+    function setSyncStatus(state, label) {
+      if (state === 'live') {
+        syncStatusEl.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/60 border border-emerald-700/60 text-xs font-medium text-emerald-300';
+        syncDotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      } else if (state === 'error') {
+        syncStatusEl.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-950/60 border border-red-700/60 text-xs font-medium text-red-300';
+        syncDotEl.className = 'w-2 h-2 rounded-full bg-red-400';
+      } else {
+        syncStatusEl.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-deepslate-900 border border-deepslate-700 text-xs font-medium text-amber-300';
+        syncDotEl.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      }
+      syncTextEl.textContent = label;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
+    // =========================================================================
+    // 5. FIREBASE FIRESTORE SETUP (GITHUB PAGES + LIVE SYNC)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1k3HCdmBW8ixXHjmUUBNPXhzoo4pSYLk",
+      authDomain: "mc-checklist-3b6b7.firebaseapp.com",
+      projectId: "mc-checklist-3b6b7",
+      storageBucket: "mc-checklist-3b6b7.firebasestorage.app",
+      messagingSenderId: "910058773249",
+      appId: "1:910058773249:web:03da4baea9bdd20a121900"
+    };
+
+    let db = null;
+    let checklistDocRef = null;
+    let useLocalFallback = false;
+    const LOCAL_STORAGE_KEY = 'mc_material_checklist_v1';
+
+    function loadLocalState() {
+      try {
+        const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (saved) {
+          checkedMap = JSON.parse(saved) || {};
+        }
+      } catch (e) {
+        console.warn('Could not read localStorage:', e);
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(checkedMap));
+      } catch (e) {
+        console.warn('Could not save to localStorage:', e);
+      }
+    }
+
+    async function initFirebase() {
+      loadLocalState();
+      render();
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        checklistDocRef = doc(db, 'checklist', 'shared_items');
+
+        onSnapshot(
+          checklistDocRef,
+          (snapshot) => {
+            useLocalFallback = false;
+            if (snapshot.exists()) {
+              checkedMap = snapshot.data().checked || {};
+              saveLocalState();
+            }
+            setSyncStatus('live', 'Live Synced');
+            render();
+          },
+          (error) => {
+            console.warn('Firestore unavailable, switching to local mode:', error.code || error.message);
+            useLocalFallback = true;
+            setSyncStatus('error', 'Local Saved');
+          }
+        );
+      } catch (err) {
+        console.warn('Firebase init failed, switching to local mode:', err.message);
+        useLocalFallback = true;
+        setSyncStatus('error', 'Local Saved');
+      }
+    }
+
+    async function toggleItem(itemId, isChecked) {
+      checkedMap[itemId] = isChecked;
+      saveLocalState();
+      render();
+
+      if (useLocalFallback || !checklistDocRef) return;
+
+      try {
+        await setDoc(
+          checklistDocRef,
+          { checked: { [itemId]: isChecked } },
+          { merge: true }
+        );
+      } catch (err) {
+        console.warn('Firestore write blocked, saved locally instead:', err.code || err.message);
+        useLocalFallback = true;
+        setSyncStatus('error', 'Local Saved');
+      }
+    }
+
+    async function resetAllItems() {
+      checkedMap = {};
+      saveLocalState();
+      render();
+      showToast('Checklist reset');
+
+      if (useLocalFallback || !checklistDocRef) return;
+
+      try {
+        await setDoc(checklistDocRef, { checked: {} });
+      } catch (err) {
+        console.warn('Firestore reset blocked, reset locally instead:', err.code || err.message);
+        useLocalFallback = true;
+        setSyncStatus('error', 'Local Saved');
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDERING
+    // =========================================================================
+    function updateSummary() {
+      const total = MATERIALS.length;
+      const checkedCount = MATERIALS.filter(m => Boolean(checkedMap[m.id])).length;
+      const pct = total === 0 ? 0 : Math.round((checkedCount / total) * 100);
+
+      progressCountEl.textContent = `${checkedCount} / ${total}`;
+      progressPercentEl.textContent = `${pct}%`;
+      progressBarEl.style.width = `${pct}%`;
+    }
+
+    function renderItemRow(item) {
+      const isChecked = Boolean(checkedMap[item.id]);
+      const row = document.createElement('label');
+      row.className = `flex items-center gap-3.5 px-4 py-3 rounded-xl border transition-all cursor-pointer select-none ${
+        isChecked
+          ? 'bg-deepslate-950/60 border-deepslate-800 opacity-60'
+          : 'bg-deepslate-850 border-deepslate-700 hover:border-deepslate-600 hover:bg-deepslate-800'
+      }`;
+
+      row.innerHTML = `
+        <input type="checkbox" class="mc-checkbox" ${isChecked ? 'checked' : ''} data-id="${item.id}" />
+        <div class="w-9 h-9 rounded-lg bg-deepslate-950 border border-deepslate-700 flex items-center justify-center shrink-0">
+          ${getIconSvg(item.icon)}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm sm:text-[15px] font-medium truncate ${isChecked ? 'line-through text-gray-400' : 'text-gray-100'}">
+            ${item.name}
+          </div>
+          <div class="text-xs font-mono mt-0.5 truncate">
+            ${formatStackBreakdown(item.qty, item.stackSize)}
+          </div>
+        </div>
+      `;
+
+      const checkbox = row.querySelector('input[type="checkbox"]');
+      checkbox.addEventListener('change', (e) => {
+        toggleItem(item.id, e.target.checked);
+      });
+
+      return row;
+    }
+
+    function render() {
+      updateSummary();
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = MATERIALS.filter(item => {
+        if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+        if (q && !item.name.toLowerCase().includes(q)) return false;
+        const isChecked = Boolean(checkedMap[item.id]);
+        if (activeFilter === 'remaining' && isChecked) return false;
+        if (activeFilter === 'completed' && !isChecked) return false;
+        return true;
+      });
+
+      containerEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyStateEl.classList.remove('hidden');
+        return;
+      } else {
+        emptyStateEl.classList.add('hidden');
+      }
+
+      const categoriesToRender =
+        activeCategory === 'all'
+          ? [
+              { key: 'usual', title: 'Usual Minecraft Blocks', badge: 'Vanilla' },
+              { key: 'modded', title: 'Modded Blocks & Furniture', badge: 'Modded' },
+            ]
+          : activeCategory === 'usual'
+          ? [{ key: 'usual', title: 'Usual Minecraft Blocks', badge: 'Vanilla' }]
+          : [{ key: 'modded', title: 'Modded Blocks & Furniture', badge: 'Modded' }];
+
+      for (const cat of categoriesToRender) {
+        const items = filtered.filter(m => m.category === cat.key);
+        if (items.length === 0) continue;
+
+        const totalInCat = MATERIALS.filter(m => m.category === cat.key).length;
+        const checkedInCat = MATERIALS.filter(m => m.category === cat.key && checkedMap[m.id]).length;
+        const isCollapsed = activeCategory === 'all' && collapsedSections[cat.key];
+
+        const section = document.createElement('section');
+        section.className = 'mc-panel bg-deepslate-900 rounded-2xl overflow-hidden';
+
+        // Collapsible Header
+        const header = document.createElement('button');
+        header.type = 'button';
+        header.className = 'w-full flex items-center justify-between px-4 sm:px-5 py-3.5 bg-deepslate-900 hover:bg-deepslate-850 transition-colors text-left cursor-pointer';
+        header.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-sm sm:text-base font-bold text-white">${cat.title}</h2>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide ${
+              cat.key === 'usual'
+                ? 'bg-emerald-950 text-emerald-300 border border-emerald-800/60'
+                : 'bg-sky-950 text-sky-300 border border-sky-800/60'
+            }">${cat.badge}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-mono text-gray-400">${checkedInCat}/${totalInCat}</span>
+            <svg class="w-4 h-4 text-gray-400 transition-transform ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        `;
+        header.addEventListener('click', () => {
+          if (activeCategory === 'all') {
+            collapsedSections[cat.key] = !collapsedSections[cat.key];
+            render();
+          }
+        });
+        section.appendChild(header);
+
+        // Items Grid
+        if (!isCollapsed) {
+          const list = document.createElement('div');
+          list.className = 'grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3 sm:p-4 pt-1 border-t border-deepslate-800';
+          items.forEach(item => list.appendChild(renderItemRow(item)));
+          section.appendChild(list);
+        }
+
+        containerEl.appendChild(section);
+      }
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          if (b.dataset.filter === activeFilter) {
+            b.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-deepslate-800 text-white cursor-pointer';
+          } else {
+            b.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors text-gray-400 hover:text-gray-200 cursor-pointer';
+          }
+        });
+        render();
+      });
+    });
+
+    document.querySelectorAll('.cat-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeCategory = tab.dataset.cat;
+        document.querySelectorAll('.cat-tab').forEach(t => {
+          if (t.dataset.cat === activeCategory) {
+            t.className = 'cat-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all border cursor-pointer bg-emeraldmc-mc/15 border-emeraldmc-mc/50 text-emerald-300';
+          } else {
+            t.className = 'cat-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all border cursor-pointer bg-deepslate-900 border-deepslate-700 text-gray-400 hover:text-gray-200 hover:border-deepslate-600';
+          }
+        });
+        render();
+      });
+    });
+
+    // Reset Modal Controls
+    const resetModal = document.getElementById('reset-modal');
+    document.getElementById('btn-reset-open').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      resetAllItems();
+    });
+
+    // Initial render & connect to Firestore
+    render();
+    initFirebase();
+  </script>
+</body>
+</html>
